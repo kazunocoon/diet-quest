@@ -1,0 +1,29 @@
+<!doctype html><html><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>Diet Quest</title>
+<link rel='manifest' href='manifest.json'>
+<script src='https://cdn.jsdelivr.net/npm/chart.js'></script></head>
+<body><h1>⚔️ Diet Quest</h1>
+<p>体重・歩数・スクワットを記録してレベルアップ！</p>
+<input id='weight' type='number' step='0.1' placeholder='体重'>
+<input id='steps' type='number' placeholder='歩数'>
+<button onclick='save()'>記録</button>
+<div id='status'></div>
+<canvas id='c'></canvas>
+<script>
+let logs=JSON.parse(localStorage.getItem('dietQuest')||'[]');
+function save(){
+ logs.push({date:new Date().toISOString().slice(0,10),weight:+weight.value||0,steps:+steps.value||0});
+ localStorage.setItem('dietQuest',JSON.stringify(logs));
+ render();
+}
+let chart;
+function render(){
+ if(!logs.length)return;
+ let w=logs.map(x=>x.weight);
+ let total=logs.length;
+ document.getElementById('status').innerHTML='Lv.'+(Math.floor(total/5)+1)+' 記録数:'+total;
+ if(chart) chart.destroy();
+ chart=new Chart(document.getElementById('c'),{type:'line',data:{labels:logs.map(x=>x.date),datasets:[{label:'体重',data:w}]}});
+}
+if('serviceWorker' in navigator){navigator.serviceWorker.register('service-worker.js');}
+render();
+</script></body></html>
